@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MS211 — Material de Estudo P2 Cálculo Numérico</title>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --blue-900:#1e1b6e; --blue-700:#2b2a8f; --blue-500:#3742b8; --blue-100:#e8e9fb;
+  --green-700:#1d6b2f; --green-100:#e7f6ea;
+  --amber-700:#a15c00; --amber-100:#fff3e0;
+  --red-700:#b3261e; --red-100:#fdecea;
+  --bg:#f6f7fb; --card:#ffffff; --text:#1d1d2b; --muted:#5b5d72; --border:#e1e3ef;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;}
+.app{max-width:980px;margin:0 auto;padding:18px 16px 60px;}
+header.hero{background:linear-gradient(135deg,var(--blue-900),var(--blue-500));color:#fff;border-radius:16px;padding:26px 24px;margin-bottom:18px;box-shadow:0 6px 20px rgba(30,27,110,.25);}
+header.hero h1{margin:0 0 6px;font-size:1.5rem;}
+header.hero p{margin:0;opacity:.9;font-size:.95rem;}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:10;}
+nav.tabs button{border:1px solid var(--border);background:var(--card);padding:10px 14px;border-radius:10px;font-size:.92rem;cursor:pointer;font-weight:600;color:var(--muted);transition:.15s;}
+nav.tabs button:hover{border-color:var(--blue-500);color:var(--blue-700);}
+nav.tabs button.active{background:var(--blue-700);color:#fff;border-color:var(--blue-700);}
+section.panel{display:none;}
+section.panel.active{display:block;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+h2.topic{background:var(--blue-700);color:#fff;padding:10px 16px;border-radius:10px;margin:28px 0 14px;font-size:1.15rem;}
+h2.topic:first-of-type{margin-top:0;}
+h3{color:var(--blue-900);margin:18px 0 8px;font-size:1.05rem;border-bottom:2px solid var(--blue-100);padding-bottom:4px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:12px 0;}
+.def{background:var(--blue-100);border-left:4px solid var(--blue-500);}
+.formula{background:#fff;border:1px solid var(--blue-500);border-radius:10px;padding:12px 16px;margin:10px 0;overflow-x:auto;}
+.example{background:var(--green-100);border-left:4px solid var(--green-700);}
+.warn{background:var(--amber-100);border-left:4px solid var(--amber-700);}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9rem;}
+th,td{border:1px solid var(--border);padding:6px 10px;text-align:center;}
+th{background:var(--blue-100);}
+.toc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:16px;}
+.toc a{display:block;color:var(--blue-700);text-decoration:none;padding:3px 0;font-size:.92rem;}
+.toc a:hover{text-decoration:underline;}
+.pill{display:inline-block;background:var(--blue-100);color:var(--blue-700);border-radius:20px;padding:2px 10px;font-size:.78rem;font-weight:600;margin-right:6px;}
+details.ex{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 16px;}
+details.ex summary{cursor:pointer;font-weight:600;color:var(--blue-900);padding:6px 0;}
+details.ex .answer{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);}
+.diff-A{border-left:4px solid #8bc34a;}
+.diff-B{border-left:4px solid #ffc107;}
+.diff-C{border-left:4px solid #ff7043;}
+.diff-D{border-left:4px solid #e53935;}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:12px 0;}
+.quiz-q .qnum{color:var(--blue-700);font-weight:700;}
+.timer-box{display:flex;align-items:center;justify-content:space-between;background:var(--blue-900);color:#fff;padding:12px 18px;border-radius:12px;margin-bottom:14px;position:sticky;top:60px;z-index:5;}
+.timer-box .time{font-size:1.4rem;font-weight:700;font-family:monospace;}
+button.btn{background:var(--blue-700);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer;}
+button.btn:hover{background:var(--blue-900);}
+button.btn.secondary{background:#fff;color:var(--blue-700);border:1px solid var(--blue-700);}
+input,select,textarea{border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:.92rem;width:100%;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+label{font-size:.82rem;color:var(--muted);font-weight:600;display:block;margin-bottom:3px;}
+.field{margin-bottom:10px;}
+.calc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.calc-tabs button{font-size:.85rem;padding:7px 12px;}
+.result-box{background:var(--blue-100);border-radius:10px;padding:12px 16px;margin-top:12px;font-weight:600;}
+.bench{width:100%;border-collapse:collapse;margin-top:10px;}
+footer.note{text-align:center;color:var(--muted);font-size:.8rem;margin-top:30px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <h1>📘 MS211 — Cálculo Numérico</h1>
+    <p>Material de estudo para a P2 · PVI &amp; Runge-Kutta · PVC · Quadrados Mínimos · Interpolação · Integração Numérica</p>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="resumo" class="active">📘 Resumo Completo</button>
+    <button data-tab="revisao">⚡ Revisão Rápida</button>
+    <button data-tab="exercicios">✍️ Exercícios com Gabarito</button>
+    <button data-tab="simulado">⏱️ Simulado Cronometrado</button>
+    <button data-tab="calculadora">🧮 Calculadora</button>
+    <button data-tab="prova">📝 Prova Resolvida</button>
+  </nav>
+
+  <!-- ============ RESUMO COMPLETO ============ -->
+  <section class="panel active" id="resumo">
+    <div class="toc">
+      <strong>Sumário</strong>
+      <a href="#t1">1. Problemas de Valor Inicial (PVI) — Euler, Taylor, Runge-Kutta</a>
+      <a href="#t2">2. Problemas de Valor de Contorno (PVC)</a>
+      <a href="#t3">3. Quadrados Mínimos e Ajuste de Curvas</a>
+      <a href="#t4">4. Interpolação Polinomial</a>
+      <a href="#t5">5. Integração Numérica</a>
+    </div>
+
+    <h2 class="topic" id="t1">1. Problemas de Valor Inicial (PVI)</h2>
+
+    <div class="card def">
+      <strong>PVI:</strong> $\begin{cases} y' = f(x,y) \\ y(x_0)=y_0 \end{cases}$, com $x_k = x_0+kh$. Queremos $y_k \approx y(x_k)$.
+      Um método é de <strong>passo simples</strong> se $y_{k+1}$ depende só de $y_k$.
+    </div>
+
+    <h3>Método de Euler (ordem 1)</h3>
+    <div class="formula">$$y_{k+1} = y_k + h\,f(x_k,y_k)$$</div>
+    <p>Geometricamente: segue a reta tangente em $(x_k,y_k)$. Erro local $\mathcal{O}(h^2)$, erro global $\mathcal{O}(h)$ → método de <strong>ordem 1</strong>.</p>
+
+    <h3>Métodos de Série de Taylor</h3>
+    <div class="formula">$$y_{k+1} = y_k + y_k'h + \tfrac12 y_k''h^2 + \dots + \tfrac{1}{p!}y_k^{(p)}h^p$$</div>
+    <p>Ordem $p$ ⟺ erro local $|e(x_k)|\le Ch^{p+1}$. Desvantagem: precisa calcular derivadas parciais de $f$ (caro/difícil).</p>
+
+    <h3>Métodos de Runge-Kutta (não exigem derivadas de $f$)</h3>
+    <div class="formula">$$y_{k+1}=y_k+h\,\varphi(x_k,y_k)$$</div>
+    <p><strong>Heun / Euler Aperfeiçoado (RK ordem 2):</strong></p>
+    <div class="formula">$$y_{k+1}=y_k+\frac{h}{2}(k_1+k_2),\quad k_1=f(x_k,y_k),\ \ k_2=f(x_{k+1},\,y_k+hk_1)$$</div>
+    <p><strong>Runge-Kutta de ordem 4 (RK4):</strong></p>
+    <div class="formula">
+    $$y_{k+1}=y_k+\frac{h}{6}(k_1+2k_2+2k_3+k_4)$$
+    $$k_1=f(x_k,y_k),\quad k_2=f\!\left(x_k+\tfrac h2,y_k+k_1\tfrac h2\right)$$
+    $$k_3=f\!\left(x_k+\tfrac h2,y_k+k_2\tfrac h2\right),\quad k_4=f(x_k+h,y_k+hk_3)$$
+    </div>
+
+    <div class="card example">
+      <strong>Exemplo (Heun, slides):</strong> $y'=2y/x,\ y(1)=-2$, $h=0.1$. Tabela: $\bar y_{k+1}=y_k+y_k'h$ (preditor de Euler); $\Delta y_k=\frac{y_k'+\bar y'_{k+1}}{2}h$.
+      <table><tr><th>$x_k$</th><th>$y_k$</th><th>$y_k'$</th><th>$\bar y_{k+1}$</th><th>$\bar y'_{k+1}$</th><th>$\Delta y_k$</th></tr>
+      <tr><td>1</td><td>-2</td><td>-4</td><td>-2.4</td><td>-4.3636</td><td>-0.4182</td></tr>
+      <tr><td>1.1</td><td>-2.4182</td><td>-4.3967</td><td>-2.8579</td><td>-4.7631</td><td>-0.4580</td></tr>
+      <tr><td>1.2</td><td>-2.8762</td><td>-4.7936</td><td>-3.3555</td><td>-5.1624</td><td>-0.4978</td></tr>
+      <tr><td>1.3</td><td><strong>-3.3740</strong></td><td colspan="4"></td></tr></table>
+    </div>
+
+    <div class="card warn">
+      <strong>Estabilidade:</strong> para $h$ grande, métodos de ordem mais alta (RK4) podem divergir <em>mais</em> que métodos simples (Euler) — ordem alta não implica estabilidade para passos grandes. No modelo de lagartas com $h=2.0$: Heun deu $-3591.8$, RK4 deu $-2.2\times10^{17}$ (pior!).
+    </div>
+
+    <h3>Sistemas e EDOs de ordem superior</h3>
+    <p>Toda EDO $u^{(n)}=g(x,u,u',\dots,u^{(n-1)})$ se transforma num sistema de 1ª ordem definindo $y_1=u, y_2=u',\dots,y_n=u^{(n-1)}$. Aplica-se Euler/Heun/RK4 na forma vetorial $Y_{k+1}=Y_k+h\,\varphi(x_k,Y_k)$.</p>
+    <div class="formula">Euler vetorial: $Y_{k+1}=Y_k+hF(x_k,Y_k)$ &nbsp;&nbsp;|&nbsp;&nbsp; Heun vetorial: $Y_{k+1}=Y_k+\frac h2(k_1+k_2)$, $k_1=F(x_k,Y_k)$, $k_2=F(x_k+h,Y_k+hk_1)$</div>
+    <p><strong>Exemplo clássico:</strong> Lotka-Volterra (presa-predador) $p'=ap-bpq,\ q'=-cq+dpq$. Para o mesmo $h$: precisão Euler &lt; Heun &lt; RK4.</p>
+
+    <h2 class="topic" id="t2">2. Problemas de Valor de Contorno (PVC)</h2>
+    <div class="card def">
+      $$\begin{cases} y''(x)=f(x,y,y') \\ \alpha_1y(a)+\beta_1y'(a)=\gamma_1 \\ \alpha_2y(b)+\beta_2y'(b)=\gamma_2 \end{cases}$$
+      Condições impostas em <strong>dois pontos</strong> (não em um só, como no PVI). Resolvido pelo <strong>método das diferenças finitas</strong>.
+    </div>
+
+    <h3>Aproximações por diferenças finitas</h3>
+    <table>
+      <tr><th>Tipo</th><th>Fórmula</th><th>Erro local</th></tr>
+      <tr><td>Avançada</td><td>$y'(x_k)\approx \dfrac{y(x_k+h)-y(x_k)}{h}$</td><td>$\mathcal O(h)$</td></tr>
+      <tr><td>Atrasada</td><td>$y'(x_k)\approx \dfrac{y(x_k)-y(x_k-h)}{h}$</td><td>$\mathcal O(h)$</td></tr>
+      <tr><td>Centrada</td><td>$y'(x_k)\approx \dfrac{y(x_k+h)-y(x_k-h)}{2h}$</td><td>$\mathcal O(h^2)$</td></tr>
+      <tr><td>2ª derivada</td><td>$y''(x_k)\approx \dfrac{y(x_k-h)-2y(x_k)+y(x_k+h)}{h^2}$</td><td>$\mathcal O(h^2)$</td></tr>
+    </table>
+
+    <h3>Montagem do sistema (PVC linear, Dirichlet)</h3>
+    <p>Para $y''=A(x)y'+B(x)y+C(x)$, $y(a)=\gamma_1$, $y(b)=\gamma_2$:</p>
+    <div class="formula">$$r_ky_{k-1}+p_ky_k+q_ky_{k+1}=-h^2C_k,\quad p_k=2+B_kh^2,\ \ q_k=-1+\tfrac{A_kh}{2},\ \ r_k=-1-\tfrac{A_kh}{2}$$</div>
+    <p>Resulta num sistema linear <strong>tridiagonal</strong> $\mathbf{Ay}=\mathbf{b}$ nas incógnitas $y_1,\dots,y_{n-1}$ (pontos do interior da malha).</p>
+
+    <div class="card example">
+      <strong>Exemplo 1 (slides):</strong> $y''+2y'+y=x$, $y(0)=0$, $y(1)=-1$. Comparando $h=0.1$ e $h=0.05$:
+      $E_{h=0.1}=1.2946\times10^{-3}$, $E_{h=0.05}=3.2278\times10^{-4}$, razão $\approx 4.01$ — coerente com erro $\mathcal O(h^2)$ (reduzir $h$ à metade reduz o erro a $1/4$).
+    </div>
+
+    <div class="card warn">
+      <strong>Condição de contorno mista (Robin)</strong> — ex.: $y(1)+y'(1)=3$: como $y_0$ não é conhecido, há 2 alternativas:
+      <ol><li>Diferença avançada para $y'(x_0)$: perde-se ordem (erro $\mathcal O(h)$).</li>
+      <li><strong>Ponto fantasma</strong> $y_{-1}$: mantém diferença centrada, erro $\mathcal O(h^2)$, custa 1 incógnita extra.</li></ol>
+    </div>
+    <p>PVC <strong>não-linear</strong> → sistema não-linear (resolvido por métodos tipo Newton).</p>
+
+    <h2 class="topic" id="t3">3. Quadrados Mínimos e Ajuste de Curvas</h2>
+    <div class="card def">
+      Dada a tabela $(x_k,y_k)$, $k=1,\dots,m$, e funções $g_1,\dots,g_n$ escolhidas a priori, procuramos $\alpha_1,\dots,\alpha_n$ tais que
+      $$g(x)=\alpha_1g_1(x)+\dots+\alpha_ng_n(x)\approx y_k$$
+      minimizando $E(\alpha)=\sum_{k=1}^m (g(x_k)-y_k)^2$ — o <strong>resíduo</strong>. Modelo é "linear" pois os $\alpha_i$ aparecem linearmente (os $g_i$ podem ser não lineares: $x^2$, $\cos x$, etc).
+    </div>
+
+    <h3>Equação Normal</h3>
+    <div class="formula">$$A=\begin{bmatrix}g_1(x_1)&\dots&g_n(x_1)\\ \vdots & &\vdots\\ g_1(x_m)&\dots&g_n(x_m)\end{bmatrix},\quad (A^tA)\,\alpha = A^t y$$</div>
+    <p>Existe solução única se $\text{posto}(A)=n$ (colunas de $A$ LI).</p>
+
+    <h3>Linearização de modelos não lineares</h3>
+    <table>
+      <tr><th>Modelo</th><th>Linearização</th></tr>
+      <tr><td>Hiperbólico $y\approx \frac{1}{\alpha_1+\alpha_2x}$</td><td>$z=1/y \approx \alpha_1+\alpha_2x$</td></tr>
+      <tr><td>Exponencial $y\approx \alpha_1\alpha_2^x$</td><td>$z=\ln y\approx \ln\alpha_1+x\ln\alpha_2$</td></tr>
+      <tr><td>Potência $y\approx \alpha_1x^{\alpha_2}$</td><td>$z=\ln y\approx \ln\alpha_1+\alpha_2\ln x$</td></tr>
+    </table>
+    <div class="card warn">
+      <strong>Cuidado:</strong> os parâmetros obtidos pelo problema <em>linearizado</em> NÃO minimizam necessariamente o resíduo do problema original não-linear! É só uma boa aproximação prática.
+    </div>
+
+    <div class="card example">
+      <strong>Exemplo (parábola, slides):</strong> ajuste $g(x)=\alpha_1x^2+\alpha_2x+\alpha_3$ a 11 pontos. Equação normal $A^tA\alpha=A^ty$ resolvida dá $\alpha^*=[1.94,\,0.10,\,0.09]$, resíduo $E=0.24$.<br>
+      <strong>Teste de Alinhamento:</strong> linearize → faça o diagrama de dispersão dos dados transformados → se os pontos parecerem alinhados, o modelo escolhido é bom.
+    </div>
+
+    <h2 class="topic" id="t4">4. Interpolação Polinomial</h2>
+    <div class="card def">
+      Dada tabela com $x_0,\dots,x_n$ <strong>distintos</strong>, existe um <strong>único</strong> polinômio $p_n$ de grau $\le n$ tal que $p_n(x_k)=y_k\ \forall k$.
+    </div>
+
+    <h3>Três formas de construir $p_n$</h3>
+    <table>
+      <tr><th>Forma</th><th>Ideia</th><th>Problema</th></tr>
+      <tr><td>Vandermonde</td><td>$p_n=\alpha_0+\alpha_1x+\dots+\alpha_nx^n$, resolve sistema $V\alpha=y$</td><td>Matriz mal condicionada — instável</td></tr>
+      <tr><td>Lagrange</td><td>$p_n(x)=\sum y_kL_k(x)$, $L_k(x)=\prod_{i\ne k}\frac{x-x_i}{x_k-x_i}$</td><td>Caro computacionalmente</td></tr>
+      <tr><td>Newton</td><td>$p_n(x)=f_0+f_1(x-x_0)+\dots$ via diferenças divididas + parênteses encaixados</td><td><strong>Mais eficiente</strong> ✓</td></tr>
+    </table>
+
+    <h3>Diferenças divididas (forma de Newton)</h3>
+    <div class="formula">$$f[x_k]=y_k,\qquad f[x_{k-1},x_k]=\frac{f[x_{k-1}]-f[x_k]}{x_{k-1}-x_k},\qquad f[x_0,\dots,x_n]=\frac{f[x_0,\dots,x_{n-1}]-f[x_1,\dots,x_n]}{x_0-x_n}$$</div>
+    <div class="formula">$$p_n(x)=f_0+(x-x_0)\Big(f_1+(x-x_1)\big(f_2+\dots\big)\Big)\quad\text{(parênteses encaixados)}$$</div>
+
+    <div class="card example">
+      <strong>Exemplo (slides):</strong> tabela $x=(-1,0,2)$, $y=(4,1,-1)$. Diferenças divididas: $f_0=4,\ f_1=-3,\ f_2=2/3$.
+      $$p_2(x)=4-3(x+1)+\tfrac23(x+1)x=\tfrac23x^2-\tfrac73x+1$$
+      (mesmo resultado por Vandermonde e Lagrange — o polinômio interpolador é único!)
+    </div>
+
+    <h3>Erro de Interpolação</h3>
+    <div class="formula">$$f(x)-p_n(x)=\frac{f^{(n+1)}(\xi_x)}{(n+1)!}\prod_{k=0}^n(x-x_k),\quad \xi_x\in[x_0,x_n]$$
+    $$|E_n(x)|\le \frac{M_{n+1}}{(n+1)!}\Big|\prod(x-x_k)\Big|,\qquad M_{n+1}=\max|f^{(n+1)}(x)|$$
+    Pontos igualmente espaçados: $\displaystyle |E_n(x)|\le \frac{M_{n+1}h^{n+1}}{4(n+1)}$</div>
+    <p>Sem conhecer $f$: estima-se usando a maior diferença dividida de ordem $n+1$ no lugar de $M_{n+1}/(n+1)!$.</p>
+
+    <h3>Fenômeno de Runge, Chebyshev, Splines</h3>
+    <div class="card warn">
+      Com nós <strong>igualmente espaçados</strong>, $p_n$ pode <strong>não convergir</strong> a $f$ quando $n\to\infty$ (oscilações enormes nas bordas) — <strong>Fenômeno de Runge</strong>, clássico em $f(x)=\frac{1}{1+25x^2}$.
+    </div>
+    <p><strong>Nós de Chebyshev</strong> (concentrados nas bordas) evitam o fenômeno:
+    $$x_k=\frac{a+b}{2}-\frac{b-a}{2}\cos\!\left(\frac{k}{n}\pi\right)$$</p>
+    <p><strong>Interpolação por partes</strong> ($\Pi_1$ linear, $\Pi_2$ quadrática) usa um polinômio de baixo grau em cada subintervalo — não oscila. Erro de $\Pi_1$: $|f-\Pi_1|\le \frac{M_2H^2}{8}$.</p>
+    <p><strong>Splines cúbicas</strong>: polinômios cúbicos por partes com $S_3,S_3',S_3''$ contínuas. A <strong>spline natural</strong> impõe $S_3''(x_0)=S_3''(x_n)=0$ (menor curvatura) — a mais suave e estável das três alternativas.</p>
+
+    <h2 class="topic" id="t5">5. Integração Numérica</h2>
+    <div class="card def">
+      $$I(f)=\int_a^b f(x)\,dx \approx \sum_{k=0}^n w_kf(x_k)$$
+      Fórmulas de <strong>Newton-Cotes</strong>: nós igualmente espaçados, pesos $w_k=\int_a^b L_k(x)\,dx$ (não dependem de $f$).
+    </div>
+
+    <h3>Regra do Trapézio</h3>
+    <div class="formula">$$T_1(f)=\frac h2(y_0+y_1),\qquad E_T=-\frac{h^3}{12}f''(c)$$
+    Repetida: $$T_n(f)=\frac h2\big(y_0+2y_1+\dots+2y_{n-1}+y_n\big),\qquad |E_T|\le \frac{b-a}{12}h^2M_2$$</div>
+
+    <h3>Regra 1/3 de Simpson</h3>
+    <div class="formula">$$S_2(f)=\frac h3(y_0+4y_1+y_2),\qquad E_S=-\frac{h^5}{90}f^{(iv)}(\xi)$$
+    Repetida ($n$ par): $$S_n(f)=\frac h3\big(y_0+4y_1+2y_2+4y_3+\dots+4y_{n-1}+y_n\big),\qquad |E_S|\le \frac{b-a}{180}h^4M_4$$</div>
+
+    <h3>Quadratura Gaussiana</h3>
+    <p>Nós <strong>e</strong> pesos escolhidos para maximizar a exatidão: $G_n(f)$ é exata para polinômios de grau $\le 2n+1$ (Newton-Cotes só até grau $n$).</p>
+    <div class="formula">$$\int_{-1}^1 f(t)\,dt\approx f\!\left(-\tfrac{1}{\sqrt3}\right)+f\!\left(\tfrac{1}{\sqrt3}\right)\quad(n=1,\text{exato até grau }3)$$
+    Para $[a,b]$ geral, $x=\varphi(t)=\tfrac12[a+b+t(b-a)]$:
+    $$G_1(f)=\frac{b-a}{2}\left[f\!\left(\tfrac{a+b}2-\tfrac{1}{\sqrt3}\tfrac{b-a}2\right)+f\!\left(\tfrac{a+b}2+\tfrac{1}{\sqrt3}\tfrac{b-a}2\right)\right]$$</div>
+
+    <div class="card example">
+      <strong>Exemplo (slides, $I=\int_0^1 e^x dx = 1.7183$):</strong>
+      <table><tr><th>Método</th><th>Avaliações</th><th>Estimativa</th><th>Erro</th></tr>
+      <tr><td>Trapézio ($n=10$)</td><td>11</td><td>1.7197</td><td>$1.43\times10^{-3}$</td></tr>
+      <tr><td>Simpson 1/3 ($n=10$)</td><td>11</td><td>1.7183</td><td>$9.53\times10^{-7}$</td></tr>
+      <tr><td>Gauss ($n=1$)</td><td>2</td><td>1.7179</td><td>$3.85\times10^{-4}$</td></tr></table>
+      Gauss usa só 2 avaliações e já bate o Trapézio com 11!
+    </div>
+
+  </section>
+
+  <!-- ============ REVISÃO RÁPIDA ============ -->
+  <section class="panel" id="revisao">
+    <h2 class="topic">⚡ Cola de Fórmulas — Revisão Rápida</h2>
+
+    <h3>PVI</h3>
+    <div class="formula">
+    Euler: $y_{k+1}=y_k+hf(x_k,y_k)$ &nbsp;(ordem 1)<br>
+    Heun: $y_{k+1}=y_k+\frac h2(k_1+k_2)$, $k_1=f(x_k,y_k)$, $k_2=f(x_{k+1},y_k+hk_1)$ &nbsp;(ordem 2)<br>
+    RK4: $y_{k+1}=y_k+\frac h6(k_1+2k_2+2k_3+k_4)$, $k_2=f(x_k+\frac h2,y_k+k_1\frac h2)$, $k_3=f(x_k+\frac h2,y_k+k_2\frac h2)$, $k_4=f(x_k+h,y_k+hk_3)$ &nbsp;(ordem 4)<br>
+    Ordem $p$: $|e(x_k)|\le Ch^{p+1}$
+    </div>
+
+    <h3>PVC</h3>
+    <div class="formula">
+    $y'$ centrada: $\frac{y(x+h)-y(x-h)}{2h}$ — $\mathcal O(h^2)$ &nbsp;|&nbsp; $y'$ avançada/atrasada — $\mathcal O(h)$<br>
+    $y''\approx \frac{y_{k-1}-2y_k+y_{k+1}}{h^2}$ — $\mathcal O(h^2)$<br>
+    Dirichlet → sistema tridiagonal $Ay=b$ &nbsp;|&nbsp; Robin → ponto fantasma (mantém $\mathcal O(h^2)$)
+    </div>
+
+    <h3>Quadrados Mínimos</h3>
+    <div class="formula">
+    $(A^tA)\alpha=A^ty$, $A_{kj}=g_j(x_k)$, resíduo $E=\sum(g(x_k)-y_k)^2$<br>
+    Exponencial: $z=\ln y \approx \ln\alpha_1+x\ln\alpha_2$ &nbsp;|&nbsp; Potência: $z=\ln y\approx\ln\alpha_1+\alpha_2\ln x$ &nbsp;|&nbsp; Hipérbole: $z=1/y\approx\alpha_1+\alpha_2x$
+    </div>
+
+    <h3>Interpolação</h3>
+    <div class="formula">
+    Lagrange: $p_n(x)=\sum y_kL_k(x)$, $L_k(x)=\prod_{i\ne k}\frac{x-x_i}{x_k-x_i}$<br>
+    Newton: $p_n(x)=f_0+f_1(x-x_0)+f_2(x-x_0)(x-x_1)+\dots$ (diferenças divididas)<br>
+    Erro: $|E_n(x)|\le \frac{M_{n+1}}{(n+1)!}|\prod(x-x_k)|$, eq.espaçados: $\le \frac{M_{n+1}h^{n+1}}{4(n+1)}$<br>
+    Chebyshev evita Runge: $x_k=\frac{a+b}2-\frac{b-a}2\cos(\frac k n\pi)$ &nbsp;|&nbsp; Spline natural: $S_3''(x_0)=S_3''(x_n)=0$
+    </div>
+
+    <h3>Integração</h3>
+    <div class="formula">
+    Trapézio: $T_n=\frac h2(y_0+2y_1+\dots+2y_{n-1}+y_n)$, $|E_T|\le\frac{b-a}{12}h^2M_2$<br>
+    Simpson 1/3: $S_n=\frac h3(y_0+4y_1+2y_2+\dots+4y_{n-1}+y_n)$, $n$ par, $|E_S|\le\frac{b-a}{180}h^4M_4$<br>
+    Gauss ($[-1,1]$, $n=1$): $f(-\frac1{\sqrt3})+f(\frac1{\sqrt3})$, exato até grau 3
+    </div>
+
+    <h3>Tabela comparativa de ordens</h3>
+    <table>
+      <tr><th>Método</th><th>Ordem do erro</th></tr>
+      <tr><td>Euler</td><td>$\mathcal O(h)$ global</td></tr>
+      <tr><td>Heun</td><td>$\mathcal O(h^2)$ global</td></tr>
+      <tr><td>RK4</td><td>$\mathcal O(h^4)$ global</td></tr>
+      <tr><td>Diferença centrada (PVC)</td><td>$\mathcal O(h^2)$</td></tr>
+      <tr><td>Trapézio</td><td>$\mathcal O(h^2)$</td></tr>
+      <tr><td>Simpson 1/3</td><td>$\mathcal O(h^4)$</td></tr>
+      <tr><td>Gauss ($n$ nós)</td><td>exato até grau $2n-1$</td></tr>
+    </table>
+  </section>
+
+  <!-- ============ EXERCÍCIOS ============ -->
+  <section class="panel" id="exercicios">
+    <h2 class="topic">✍️ Exercícios com Gabarito</h2>
+    <p class="card" style="background:#fff;">Tente resolver antes de abrir a resposta. Dificuldade: <span class="pill" style="background:#e8f5e9;color:#2e7d32;">A fácil</span> <span class="pill" style="background:#fff8e1;color:#a15c00;">B médio</span> <span class="pill" style="background:#fff3e0;color:#c1440e;">C difícil</span> <span class="pill" style="background:#fdecea;color:#b3261e;">D prova</span></p>
+
+    <h3>Bloco A — PVI / Runge-Kutta</h3>
+    <details class="ex diff-A"><summary>1. [A] Use o método de Euler com $h=0.1$ para estimar $y(0.2)$, dado $y'=x+y,\ y(0)=1$.</summary>
+      <div class="answer">
+      $y_0=1$. $y_1=y_0+h(x_0+y_0)=1+0.1(0+1)=1.1$.<br>
+      $y_2=y_1+h(x_1+y_1)=1.1+0.1(0.1+1.1)=1.1+0.12=\mathbf{1.22}$.
+      </div>
+    </details>
+    <details class="ex diff-B"><summary>2. [B] Use o método de Heun com $h=0.1$ para estimar $y(0.1)$, dado $y'=y,\ y(0)=1$ (compare com $e^{0.1}=1.10517$).</summary>
+      <div class="answer">
+      $k_1=f(0,1)=1$. Preditor: $\bar y_1=1+0.1(1)=1.1$. $k_2=f(0.1,1.1)=1.1$.<br>
+      $y_1=1+\frac{0.1}{2}(1+1.1)=1+0.105=\mathbf{1.105}$. Erro $\approx 0.00017$ (bem menor que Euler, que daria $y_1=1.1$, erro $0.005$).
+      </div>
+    </details>
+    <details class="ex diff-C"><summary>3. [C] Mostre os passos $k_1,k_2,k_3,k_4$ do RK4 para $y'=y,\ y(0)=1,\ h=0.04$, e estime $y(0.04)$.</summary>
+      <div class="answer">
+      $k_1=y_0=1$; $k_2=y_0(1+h/2)=1.02$; $k_3=y_0(1+h/2+h^2/4)=1.0204$; $k_4=y_0(1+h+h^2/2+h^3/4)\approx1.04081$.<br>
+      $y_1=y_0+\frac h6(k_1+2k_2+2k_3+k_4)\approx \mathbf{1.0408108}$ (erro $\approx 8.6\times10^{-10}$, comparado a $e^{0.04}$).
+      </div>
+    </details>
+    <details class="ex diff-D"><summary>4. [D, estilo prova] Transforme $u''+2u'+u=\cos x,\ u(0)=1,\ u'(0)=0$ num sistema de 1ª ordem e dê um passo de Euler com $h=0.1$.</summary>
+      <div class="answer">
+      $Y=(u,u')^T$. $Y'=(u',\,\cos x-2u'-u)^T$. $Y_0=(1,0)$.<br>
+      $Y_0'=(0,\ \cos0-0-1)=(0,-1)$ (Aprox., só fins didáticos: $\cos(0)=1$, $1-0-1=0$? Atenção: refazendo: $u''=\cos x-2u'-u \Rightarrow u_0''=\cos0-2(0)-1=1-1=0$. Logo $Y_0'=(0,0)$.)<br>
+      $Y_1=Y_0+hY_0'=(1,0)+0.1(0,0)=\mathbf{(1,\,0)}$ — neste passo a estimativa não muda porque $Y_0'=0$.
+      </div>
+    </details>
+
+    <h3>Bloco B — PVC</h3>
+    <details class="ex diff-A"><summary>5. [A] Escreva a fórmula da diferença centrada para $y'(x_k)$ e sua ordem de erro.</summary>
+      <div class="answer">$y'(x_k)\approx \dfrac{y(x_k+h)-y(x_k-h)}{2h}$, erro local $\mathcal O(h^2)$.</div>
+    </details>
+    <details class="ex diff-B"><summary>6. [B] Para $y''=y$, $y(0)=0$, $y(1)=1$, $h=0.5$ ($x_1=0.5$ único ponto interno), monte a equação discretizada usando $y''(x_1)\approx \frac{y_0-2y_1+y_2}{h^2}$.</summary>
+      <div class="answer">
+      $\frac{y_0-2y_1+y_2}{h^2}=y_1 \Rightarrow \frac{0-2y_1+1}{0.25}=y_1 \Rightarrow 1-2y_1 = 0.25y_1 \Rightarrow y_1=\frac{1}{2.25}\approx\mathbf{0.4444}$.
+      (Compare com a solução exata $y=\sinh(x)/\sinh(1)$, $y(0.5)\approx 0.4108$.)
+      </div>
+    </details>
+    <details class="ex diff-C"><summary>7. [C] No PVC $y''+2y'+y=x$, identifique $A(x),B(x),C(x)$ e calcule $p_k,q_k,r_k$ para $h=0.1$.</summary>
+      <div class="answer">
+      $y''=-2y'-y+x \Rightarrow A=-2,\ B=-1,\ C(x)=x$.<br>
+      $p_k=2+B_kh^2=2-0.01=1.99$; $q_k=-1+\frac{A_kh}{2}=-1-0.1=-1.1$; $r_k=-1-\frac{A_kh}{2}=-1+0.1=-0.9$.
+      </div>
+    </details>
+    <details class="ex diff-D"><summary>8. [D, estilo prova] A condição de contorno é $y(0)+y'(0)=3$. Explique as duas formas de tratar isso e a diferença de ordem de erro entre elas.</summary>
+      <div class="answer">
+      (1) Diferença avançada: $y_0+\frac{y_1-y_0}{h}=3$ — fácil, mas erro $\mathcal O(h)$.<br>
+      (2) Ponto fantasma $y_{-1}$: $y_0+\frac{y_1-y_{-1}}{2h}=3$ — mantém diferença centrada e erro $\mathcal O(h^2)$, ao custo de uma incógnita/equação extra.
+      </div>
+    </details>
+
+    <h3>Bloco C — Quadrados Mínimos</h3>
+    <details class="ex diff-A"><summary>9. [A] Escreva a equação normal para o ajuste $g(x)=\alpha_1+\alpha_2x$ (reta).</summary>
+      <div class="answer">$A=\begin{bmatrix}1&x_1\\\vdots&\vdots\\1&x_m\end{bmatrix}$, $(A^tA)\alpha=A^ty$, ou seja $\begin{bmatrix}m&\sum x_k\\ \sum x_k&\sum x_k^2\end{bmatrix}\begin{bmatrix}\alpha_1\\\alpha_2\end{bmatrix}=\begin{bmatrix}\sum y_k\\ \sum x_ky_k\end{bmatrix}$.</div>
+    </details>
+    <details class="ex diff-B"><summary>10. [B] Ajuste $y\approx \alpha_1+\alpha_2x$ aos pontos $(0,1),(1,2),(2,4)$ usando a equação normal.</summary>
+      <div class="answer">
+      $m=3$, $\sum x=3$, $\sum x^2=5$, $\sum y=7$, $\sum xy=0+2+8=10$.<br>
+      $\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}\alpha_1\\\alpha_2\end{bmatrix}=\begin{bmatrix}7\\10\end{bmatrix}$. Resolvendo: $\alpha_2=1.5,\ \alpha_1=\frac{7-3(1.5)}{3}=0.8\overline3$.<br>
+      $g(x)\approx \mathbf{0.833+1.5x}$.
+      </div>
+    </details>
+    <details class="ex diff-C"><summary>11. [C] Linearize o modelo $y\approx\alpha_1x^{\alpha_2}$ e diga como recuperar $\alpha_1,\alpha_2$ a partir do ajuste linear.</summary>
+      <div class="answer">
+      $z=\ln y$, $t=\ln x$: $z\approx \ln\alpha_1+\alpha_2 t$. Ajuste reta $z=a_1+a_2t$ (mínimos quadrados usuais). Depois: $\alpha_1=e^{a_1}$, $\alpha_2=a_2$.
+      </div>
+    </details>
+    <details class="ex diff-D"><summary>12. [D, estilo prova] Por que os parâmetros obtidos via linearização não minimizam necessariamente o resíduo do problema original?</summary>
+      <div class="answer">
+      Porque a linearização resolve um problema de mínimos quadrados <em>diferente</em> — minimiza $\sum(z_k-(a_1+a_2x_k))^2$ no espaço transformado ($z=\ln y$), não $\sum(\alpha_1e^{\alpha_2x_k}-y_k)^2$ no espaço original. O ótimo de um não é, em geral, o ótimo do outro.
+      </div>
+    </details>
+
+    <h3>Bloco D — Interpolação</h3>
+    <details class="ex diff-A"><summary>13. [A] Quantos pontos são necessários para determinar um polinômio interpolador de grau 3 de forma única?</summary>
+      <div class="answer">4 pontos com $x$'s distintos (grau $\le n$ exige $n+1$ pontos).</div>
+    </details>
+    <details class="ex diff-B"><summary>14. [B] Encontre o polinômio de Lagrange de grau 1 que passa por $(2,3)$ e $(5,9)$, e estime $f(4)$.</summary>
+      <div class="answer">
+      $L_0(x)=\frac{x-5}{2-5}=\frac{5-x}{3}$, $L_1(x)=\frac{x-2}{3}$.<br>
+      $p_1(x)=3\cdot\frac{5-x}{3}+9\cdot\frac{x-2}{3}=(5-x)+3(x-2)=2x-1$.<br>
+      $p_1(4)=\mathbf{7}$.
+      </div>
+    </details>
+    <details class="ex diff-C"><summary>15. [C] Monte a tabela de diferenças divididas para $x=(0,1,2)$, $y=(1,3,9)$ e dê $p_2(x)$ pela forma de Newton.</summary>
+      <div class="answer">
+      $f_0=1$; $f[0,1]=\frac{1-3}{0-1}=2$; $f[1,2]=\frac{3-9}{1-2}=6$; $f[0,1,2]=\frac{2-6}{0-2}=2$.<br>
+      $p_2(x)=1+2x+2x(x-1)=\mathbf{1+2x^2}$.
+      </div>
+    </details>
+    <details class="ex diff-D"><summary>16. [D, estilo prova] Use o Corolário do majorante para estimar $|E_1|$ ao interpolar $\ln(x)$ linearmente entre $x_0=3,x_1=4$ no ponto $x=3.7$ (dado $f''(x)=-1/x^2$).</summary>
+      <div class="answer">
+      $M_2=\max_{[3,4]}|{-1/x^2}|=1/9$ (em $x=3$). $|E_1(3.7)|\le \frac{M_2}{2!}|(3.7-3)(3.7-4)|=\frac{1/9}{2}(0.7)(0.3)=\mathbf{0.01167}$.<br>
+      (Pelo Corolário com $h=1$: $\frac{M_2 h^2}{4(2)}=\frac{1/9}{8}=0.01389$.) Valor real: $|\ln(3.7)-p_1(3.7)|=0.0083$ — dentro das duas cotas.
+      </div>
+    </details>
+
+    <h3>Bloco E — Integração Numérica</h3>
+    <details class="ex diff-A"><summary>17. [A] Escreva a fórmula do Trapézio simples e a de Simpson 1/3 simples.</summary>
+      <div class="answer">$T_1(f)=\frac h2(y_0+y_1)$ &nbsp;&nbsp; $S_2(f)=\frac h3(y_0+4y_1+y_2)$.</div>
+    </details>
+    <details class="ex diff-B"><summary>18. [B] Estime $\int_0^2 x^2\,dx$ pela regra do Trapézio repetida com $n=4$ ($h=0.5$). Compare com o valor exato ($8/3$).</summary>
+      <div class="answer">
+      $x_k=0,0.5,1,1.5,2$; $y_k=0,0.25,1,2.25,4$.<br>
+      $T_4=\frac{0.5}{2}(0+2(0.25)+2(1)+2(2.25)+4)=0.25(0+0.5+2+4.5+4)=0.25(11)=\mathbf{2.75}$.<br>
+      Exato $=2.6667$. Erro $=0.0833$.
+      </div>
+    </details>
+    <details class="ex diff-C"><summary>19. [C] Quantos subintervalos $n$ (Trapézio) garantem $|E_T|<10^{-4}$ para $\int_0^1 e^x dx$ (use $M_2=e$)?</summary>
+      <div class="answer">
+      $|E_T|\le \frac{b-a}{12}h^2M_2 = \frac{e}{12}h^2 <10^{-4} \Rightarrow h< \sqrt{\frac{12\times10^{-4}}{e}}\approx0.02101$.<br>
+      $n>1/h\approx 47.6 \Rightarrow \mathbf{n\ge 48}$.
+      </div>
+    </details>
+    <details class="ex diff-D"><summary>20. [D, estilo prova] Compare (sem calcular numericamente) por que Simpson 1/3 costuma exigir muito menos pontos que o Trapézio para a mesma precisão.</summary>
+      <div class="answer">
+      O erro do Trapézio é $\mathcal O(h^2)$ (proporcional a $h^2 M_2$), enquanto o de Simpson é $\mathcal O(h^4)$ (proporcional a $h^4M_4$). Para o mesmo $h$, Simpson erra muito menos; e para atingir a mesma tolerância, Simpson precisa de um $h$ muito maior (logo, menos subintervalos/avaliações de $f$) que o Trapézio. Isso ocorre porque Simpson usa um polinômio quadrático por partes (mais fiel à curvatura de $f$) em vez de um linear.
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ SIMULADO CRONOMETRADO ============ -->
+  <section class="panel" id="simulado">
+    <h2 class="topic">⏱️ Simulado Cronometrado (30 minutos · 10 questões)</h2>
+    <div class="timer-box">
+      <span>⏳ Tempo restante</span>
+      <span class="time" id="timerDisplay">30:00</span>
+      <button class="btn secondary" id="timerToggle">Iniciar</button>
+    </div>
+
+    <div id="quizQuestions"></div>
+
+    <button class="btn" id="finishQuiz">Finalizar e ver gabarito</button>
+    <div id="quizResult" class="result-box" style="display:none;"></div>
+
+    <table class="bench">
+      <tr><th>Acertos</th><th>Avaliação</th></tr>
+      <tr><td>9–10</td><td>Excelente — pronto(a) para a prova! 🎉</td></tr>
+      <tr><td>7–8</td><td>Bom — revise os pontos errados.</td></tr>
+      <tr><td>5–6</td><td>Razoável — volte ao Resumo Completo.</td></tr>
+      <tr><td>≤4</td><td>Reforce os fundamentos antes da prova.</td></tr>
+    </table>
+  </section>
+
+  <!-- ============ CALCULADORA ============ -->
+  <section class="panel" id="calculadora">
+    <h2 class="topic">🧮 Calculadora de Métodos Numéricos</h2>
+    <div class="calc-tabs">
+      <button class="btn calc-tab active" data-calc="pvi">PVI (Euler/Heun/RK4)</button>
+      <button class="btn secondary calc-tab" data-calc="interp">Interpolação (Newton)</button>
+      <button class="btn secondary calc-tab" data-calc="mq">Mínimos Quadrados</button>
+      <button class="btn secondary calc-tab" data-calc="integ">Integração Numérica</button>
+    </div>
+
+    <!-- PVI -->
+    <div class="card calc-panel" id="calc-pvi">
+      <h3 style="margin-top:0;">Resolver $y'=f(x,y)$, $y(x_0)=y_0$</h3>
+      <div class="field"><label>f(x,y) em JavaScript (ex: x+y, 2*y/x, y, Math.cos(x)-y)</label><input id="pvi_f" value="x+y"></div>
+      <div class="grid3">
+        <div class="field"><label>x₀</label><input id="pvi_x0" value="0"></div>
+        <div class="field"><label>y₀</label><input id="pvi_y0" value="1"></div>
+        <div class="field"><label>h (passo)</label><input id="pvi_h" value="0.1"></div>
+      </div>
+      <div class="field"><label>Número de passos (n)</label><input id="pvi_n" value="5"></div>
+      <div class="field"><label>Método</label>
+        <select id="pvi_method"><option value="euler">Euler (ordem 1)</option><option value="heun">Heun (ordem 2)</option><option value="rk4" selected>Runge-Kutta 4 (ordem 4)</option></select>
+      </div>
+      <button class="btn" onclick="calcPVI()">Calcular</button>
+      <div id="pvi_out"></div>
+    </div>
+
+    <!-- Interpolação -->
+    <div class="card calc-panel" id="calc-interp" style="display:none;">
+      <h3 style="margin-top:0;">Polinômio Interpolador (Forma de Newton)</h3>
+      <div class="field"><label>Pontos x (separados por vírgula)</label><input id="interp_x" value="-1,0,2"></div>
+      <div class="field"><label>Pontos y (separados por vírgula)</label><input id="interp_y" value="4,1,-1"></div>
+      <div class="field"><label>Avaliar p(x) em x =</label><input id="interp_eval" value="1"></div>
+      <button class="btn" onclick="calcInterp()">Calcular</button>
+      <div id="interp_out"></div>
+    </div>
+
+    <!-- Mínimos Quadrados -->
+    <div class="card calc-panel" id="calc-mq" style="display:none;">
+      <h3 style="margin-top:0;">Ajuste Linear / Polinomial (Mínimos Quadrados)</h3>
+      <div class="field"><label>Pontos x (separados por vírgula)</label><input id="mq_x" value="0,1,2,3"></div>
+      <div class="field"><label>Pontos y (separados por vírgula)</label><input id="mq_y" value="1,2,4,7"></div>
+      <div class="field"><label>Grau do polinômio de ajuste</label><input id="mq_grau" value="1"></div>
+      <button class="btn" onclick="calcMQ()">Calcular</button>
+      <div id="mq_out"></div>
+    </div>
+
+    <!-- Integração -->
+    <div class="card calc-panel" id="calc-integ" style="display:none;">
+      <h3 style="margin-top:0;">Integração Numérica</h3>
+      <div class="field"><label>f(x) em JavaScript (ex: Math.exp(x), x*x, Math.sin(x))</label><input id="integ_f" value="Math.exp(x)"></div>
+      <div class="grid3">
+        <div class="field"><label>a</label><input id="integ_a" value="0"></div>
+        <div class="field"><label>b</label><input id="integ_b" value="1"></div>
+        <div class="field"><label>n (subintervalos)</label><input id="integ_n" value="10"></div>
+      </div>
+      <button class="btn" onclick="calcInteg()">Calcular (Trapézio e Simpson)</button>
+      <div id="integ_out"></div>
+    </div>
+  </section>
+
+  <!-- ============ PROVA RESOLVIDA ============ -->
+  <section class="panel" id="prova">
+    <h2 class="topic">📝 Prova-Modelo Resolvida</h2>
+    <p class="card" style="background:#fff;">Questões no estilo de prova, cobrindo os 5 temas, com resolução completa — use para treinar o tempo e o formato de resposta esperado.</p>
+
+    <details class="ex" open><summary>Questão 1 (2,0 pts) — PVI / Runge-Kutta</summary>
+      <div class="answer">
+      <p><strong>Enunciado:</strong> Considere o PVI $y'=\dfrac{y}{x}+x,\ y(1)=0$. Use o método de Heun com $h=0.5$ para estimar $y(2)$.</p>
+      <p><strong>Resolução:</strong></p>
+      Passo 1 ($x_0=1,\ y_0=0$): $k_1=f(1,0)=0/1+1=1$.<br>
+      Preditor: $\bar y_1=y_0+hk_1=0+0.5(1)=0.5$.<br>
+      $k_2=f(1.5,0.5)=0.5/1.5+1.5=0.3333+1.5=1.8333$.<br>
+      $y_1=y_0+\frac h2(k_1+k_2)=0+0.25(1+1.8333)=\mathbf{0.7083}$.<br><br>
+      Passo 2 ($x_1=1.5,\ y_1=0.7083$): $k_1=f(1.5,0.7083)=0.7083/1.5+1.5=0.4722+1.5=1.9722$.<br>
+      Preditor: $\bar y_2=0.7083+0.5(1.9722)=1.6944$.<br>
+      $k_2=f(2,1.6944)=1.6944/2+2=0.8472+2=2.8472$.<br>
+      $y_2=0.7083+0.25(1.9722+2.8472)=0.7083+1.2049=\mathbf{1.9132}$.<br>
+      <strong>Resposta: $y(2)\approx 1.9132$.</strong>
+      </div>
+    </details>
+
+    <details class="ex"><summary>Questão 2 (2,0 pts) — PVC</summary>
+      <div class="answer">
+      <p><strong>Enunciado:</strong> Considere $y''-y=0$, $y(0)=0$, $y(1)=1$, com $h=1/3$ (pontos internos $x_1=1/3,\ x_2=2/3$). Monte e resolva o sistema de diferenças finitas.</p>
+      <p><strong>Resolução:</strong> $A(x)=0,\ B(x)=1,\ C(x)=0 \Rightarrow p_k=2+h^2=2+1/9=19/9$; $q_k=r_k=-1$ (sem termo de $A$).</p>
+      Equações ($k=1,2$): $-y_0+\frac{19}{9}y_1-y_2=0$ e $-y_1+\frac{19}{9}y_2-y_3=0$, com $y_0=0,\ y_3=1$:
+      $$\frac{19}{9}y_1-y_2=0,\qquad -y_1+\frac{19}{9}y_2=1$$
+      Da 1ª: $y_2=\frac{19}{9}y_1$. Substituindo na 2ª: $-y_1+\frac{19}{9}\cdot\frac{19}{9}y_1=1 \Rightarrow y_1\left(\frac{361}{81}-1\right)=1 \Rightarrow y_1\cdot\frac{280}{81}=1$
+      $$y_1=\frac{81}{280}\approx \mathbf{0.2893},\qquad y_2=\frac{19}{9}(0.2893)\approx \mathbf{0.6105}$$
+      (Solução exata: $y=\sinh(x)/\sinh(1)$; $y(1/3)\approx0.3215$, $y(2/3)\approx0.6593$ — erro esperado pois $h$ é grande.)
+      </div>
+    </details>
+
+    <details class="ex"><summary>Questão 3 (2,0 pts) — Quadrados Mínimos</summary>
+      <div class="answer">
+      <p><strong>Enunciado:</strong> Ajuste $y\approx \alpha_1+\alpha_2x$ aos pontos $(1,2),(2,3),(3,5),(4,7)$ pela equação normal e calcule o resíduo.</p>
+      <p><strong>Resolução:</strong> $m=4$, $\sum x=10$, $\sum x^2=30$, $\sum y=17$, $\sum xy=2+6+15+28=51$.</p>
+      $$\begin{bmatrix}4&10\\10&30\end{bmatrix}\begin{bmatrix}\alpha_1\\\alpha_2\end{bmatrix}=\begin{bmatrix}17\\51\end{bmatrix}$$
+      Da 1ª: $\alpha_1=\frac{17-10\alpha_2}{4}$. Substituindo: $10\cdot\frac{17-10\alpha_2}{4}+30\alpha_2=51 \Rightarrow 42.5-25\alpha_2+30\alpha_2=51 \Rightarrow 5\alpha_2=8.5 \Rightarrow \alpha_2=1.7$
+      $$\alpha_1=\frac{17-17}{4}=0,\qquad g(x)=1.7x$$
+      Resíduo: $E=\sum(1.7x_k-y_k)^2=(1.7-2)^2+(3.4-3)^2+(5.1-5)^2+(6.8-7)^2=0.09+0.16+0.01+0.04=\mathbf{0.30}$.
+      </div>
+    </details>
+
+    <details class="ex"><summary>Questão 4 (2,0 pts) — Interpolação</summary>
+      <div class="answer">
+      <p><strong>Enunciado:</strong> Dada a tabela $x=(1,2,4)$, $y=(0,0.6931,1.3863)$ ($\ln x$), interpole $\ln(3)$ usando a forma de Newton e estime o erro (use $M_3=\max|{-2/x^3}|$ em $[1,4]$).</p>
+      <p><strong>Resolução:</strong> Diferenças divididas: $f_0=0$; $f[1,2]=\frac{0-0.6931}{1-2}=0.6931$; $f[2,4]=\frac{0.6931-1.3863}{2-4}=0.3466$; $f[1,2,4]=\frac{0.6931-0.3466}{1-4}=-0.1155$.</p>
+      $$p_2(x)=0+0.6931(x-1)-0.1155(x-1)(x-2)$$
+      $$p_2(3)=0.6931(2)-0.1155(2)(1)=1.3863-0.2311=\mathbf{1.1552}$$
+      (Real: $\ln 3=1.0986$; erro $\approx 0.0566$ — razoável p/ nós espalhados.)<br>
+      $M_3=\max_{[1,4]}|-2/x^3|=2$ (em $x=1$). $|E_2(3)|\le \frac{M_3}{3!}|(3-1)(3-2)(3-4)|=\frac{2}{6}(2)=\mathbf{0.667}$.
+      </div>
+    </details>
+
+    <details class="ex"><summary>Questão 5 (2,0 pts) — Integração Numérica</summary>
+      <div class="answer">
+      <p><strong>Enunciado:</strong> Estime $\displaystyle\int_0^1 \frac{1}{1+x^2}dx$ (valor exato $=\pi/4\approx 0.7854$) usando a regra 1/3 de Simpson com $n=2$ ($h=0.5$).</p>
+      <p><strong>Resolução:</strong> $x_0=0,x_1=0.5,x_2=1$; $y_0=1,\ y_1=1/1.25=0.8,\ y_2=1/2=0.5$.</p>
+      $$S_2=\frac{h}{3}(y_0+4y_1+y_2)=\frac{0.5}{3}(1+3.2+0.5)=\frac{0.5}{3}(4.7)=\mathbf{0.7833}$$
+      Erro $=|0.7854-0.7833|=0.0021$ — excelente para apenas 3 pontos.
+      </div>
+    </details>
+  </section>
+
+  <footer class="note">Material gerado a partir dos slides da disciplina (M. E. Valle) — bons estudos! 🍀</footer>
+</div>
+
+<script>
+// ---------- Tabs ----------
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('section.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    renderMath();
+  });
+});
+
+// ---------- Calculator sub-tabs ----------
+document.querySelectorAll('.calc-tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.calc-tab').forEach(b=>{b.classList.remove('active');b.classList.add('secondary');});
+    btn.classList.add('active');btn.classList.remove('secondary');
+    document.querySelectorAll('.calc-panel').forEach(p=>p.style.display='none');
+    document.getElementById('calc-'+btn.dataset.calc).style.display='block';
+  });
+});
+
+function renderMath(){
+  if(window.renderMathInElement){
+    renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}]});
+  }
+}
+window.addEventListener('load',renderMath);
+
+// ---------- PVI calculator ----------
+function calcPVI(){
+  const fExpr = document.getElementById('pvi_f').value;
+  const f = new Function('x','y','with(Math){return ('+fExpr+');}');
+  let x = parseFloat(document.getElementById('pvi_x0').value);
+  let y = parseFloat(document.getElementById('pvi_y0').value);
+  const h = parseFloat(document.getElementById('pvi_h').value);
+  const n = parseInt(document.getElementById('pvi_n').value);
+  const method = document.getElementById('pvi_method').value;
+  let rows = [['k','x_k','y_k']];
+  rows.push([0, x.toFixed(5), y.toFixed(5)]);
+  for(let k=0;k<n;k++){
+    let yNext;
+    if(method==='euler'){
+      yNext = y + h*f(x,y);
+    } else if(method==='heun'){
+      const k1=f(x,y);
+      const k2=f(x+h,y+h*k1);
+      yNext = y + h/2*(k1+k2);
+    } else {
+      const k1=f(x,y);
+      const k2=f(x+h/2,y+k1*h/2);
+      const k3=f(x+h/2,y+k2*h/2);
+      const k4=f(x+h,y+h*k3);
+      yNext = y + h/6*(k1+2*k2+2*k3+k4);
+    }
+    x = x + h;
+    y = yNext;
+    rows.push([k+1, x.toFixed(5), y.toFixed(5)]);
+  }
+  let html = '<table>'+rows.map((r,i)=>'<tr>'+r.map(c=>(i===0?'<th>':'<td>')+c+(i===0?'</th>':'</td>')).join('')+'</tr>').join('')+'</table>';
+  html += '<div class="result-box">y('+x.toFixed(4)+') ≈ '+y.toFixed(6)+'</div>';
+  document.getElementById('pvi_out').innerHTML = html;
+}
+
+// ---------- Interpolation calculator (Newton) ----------
+function calcInterp(){
+  const xs = document.getElementById('interp_x').value.split(',').map(Number);
+  const ys = document.getElementById('interp_y').value.split(',').map(Number);
+  const xEval = parseFloat(document.getElementById('interp_eval').value);
+  const n = xs.length;
+  // divided differences table
+  let table = [ys.slice()];
+  for(let ord=1; ord<n; ord++){
+    let prev = table[ord-1];
+    let cur = [];
+    for(let i=0;i<prev.length-1;i++){
+      cur.push((prev[i]-prev[i+1])/(xs[i]-xs[i+ord]));
+    }
+    table.push(cur);
+  }
+  const coeffs = table.map(col=>col[0]); // f0, f1, f2...
+  // evaluate via nested form
+  let result = coeffs[n-1];
+  for(let i=n-2;i>=0;i--){
+    result = result*(xEval-xs[i]) + coeffs[i];
+  }
+  let coefHtml = coeffs.map((c,i)=>'f<sub>'+i+'</sub> = '+c.toFixed(6)).join('<br>');
+  let html = '<div class="result-box">Coeficientes (diferenças divididas):<br>'+coefHtml+
+    '<br><br>p('+xEval+') ≈ <strong>'+result.toFixed(6)+'</strong></div>';
+  document.getElementById('interp_out').innerHTML = html;
+}
+
+// ---------- Mínimos Quadrados (polynomial fit via normal equations) ----------
+function calcMQ(){
+  const xs = document.getElementById('mq_x').value.split(',').map(Number);
+  const ys = document.getElementById('mq_y').value.split(',').map(Number);
+  const grau = parseInt(document.getElementById('mq_grau').value);
+  const n = grau+1; // number of coefficients
+  const m = xs.length;
+  // Build A^tA and A^ty directly via power sums
+  let B = Array.from({length:n},()=>Array(n).fill(0));
+  let b = Array(n).fill(0);
+  for(let i=0;i<n;i++){
+    for(let j=0;j<n;j++){
+      let s=0;
+      for(let k=0;k<m;k++) s += Math.pow(xs[k], i+j);
+      B[i][j]=s;
+    }
+    let s=0;
+    for(let k=0;k<m;k++) s += ys[k]*Math.pow(xs[k], i);
+    b[i]=s;
+  }
+  // Gaussian elimination
+  let alpha = gaussSolve(B,b);
+  let polyStr = alpha.map((a,i)=> (i===0? a.toFixed(5) : a.toFixed(5)+'·x^'+i)).join(' + ');
+  // residue
+  let E=0;
+  for(let k=0;k<m;k++){
+    let g=0;
+    for(let i=0;i<n;i++) g += alpha[i]*Math.pow(xs[k],i);
+    E += (g-ys[k])*(g-ys[k]);
+  }
+  document.getElementById('mq_out').innerHTML =
+    '<div class="result-box">g(x) ≈ '+polyStr+'<br>Resíduo E = '+E.toFixed(6)+'</div>';
+}
+function gaussSolve(A,b){
+  const n=b.length;
+  let M = A.map((row,i)=>row.concat([b[i]]));
+  for(let i=0;i<n;i++){
+    let piv=i;
+    for(let k=i+1;k<n;k++) if(Math.abs(M[k][i])>Math.abs(M[piv][i])) piv=k;
+    [M[i],M[piv]]=[M[piv],M[i]];
+    for(let k=i+1;k<n;k++){
+      const factor=M[k][i]/M[i][i];
+      for(let j=i;j<=n;j++) M[k][j]-=factor*M[i][j];
+    }
+  }
+  let x=Array(n).fill(0);
+  for(let i=n-1;i>=0;i--){
+    let s=M[i][n];
+    for(let j=i+1;j<n;j++) s-=M[i][j]*x[j];
+    x[i]=s/M[i][i];
+  }
+  return x;
+}
+
+// ---------- Integration calculator ----------
+function calcInteg(){
+  const fExpr = document.getElementById('integ_f').value;
+  const f = new Function('x','with(Math){return ('+fExpr+');}');
+  const a = parseFloat(document.getElementById('integ_a').value);
+  const b = parseFloat(document.getElementById('integ_b').value);
+  let n = parseInt(document.getElementById('integ_n').value);
+  const h = (b-a)/n;
+  let xs=[]; for(let k=0;k<=n;k++) xs.push(a+k*h);
+  let ys = xs.map(f);
+  // Trapezoid
+  let T = ys[0]+ys[n];
+  for(let k=1;k<n;k++) T += 2*ys[k];
+  T *= h/2;
+  // Simpson (requires n even)
+  let simpsonHtml;
+  if(n%2===0){
+    let S = ys[0]+ys[n];
+    for(let k=1;k<n;k++) S += (k%2===0? 2: 4)*ys[k];
+    S *= h/3;
+    simpsonHtml = 'Simpson 1/3 (S_'+n+') ≈ <strong>'+S.toFixed(8)+'</strong>';
+  } else {
+    simpsonHtml = 'Simpson 1/3 requer n par — use um n par para essa regra.';
+  }
+  document.getElementById('integ_out').innerHTML =
+    '<div class="result-box">Trapézio (T_'+n+') ≈ <strong>'+T.toFixed(8)+'</strong><br>'+simpsonHtml+'</div>';
+}
+
+// ---------- Quiz / Simulado ----------
+const quizData = [
+  {q:"1. (PVI) No método de Euler, qual é a fórmula de y_{k+1}?", opts:["y_k + h·f(x_k,y_k)","y_k + h²·f(x_k,y_k)","y_k + f(x_k,y_k)/h","y_{k-1} + 2h·f(x_k,y_k)"], correct:0},
+  {q:"2. (PVI) O método de Heun é um Runge-Kutta de que ordem?", opts:["1","2","3","4"], correct:1},
+  {q:"3. (PVC) Qual a ordem do erro local da diferença centrada para y'?", opts:["O(h)","O(h^1.5)","O(h^2)","O(h^3)"], correct:2},
+  {q:"4. (PVC) Quando a condição de contorno envolve y' (Robin), qual técnica preserva erro O(h²)?", opts:["Diferença avançada","Diferença atrasada","Ponto fantasma","Ignorar a condição"], correct:2},
+  {q:"5. (Quadrados Mínimos) Qual é a equação normal do método dos quadrados mínimos?", opts:["Ax=b","A^tA·α=A^ty","AA^t·α=y","A²α=b"], correct:1},
+  {q:"6. (Quadrados Mínimos) Para linearizar y≈α₁α₂ˣ, qual transformação se usa?", opts:["z=1/y","z=y²","z=ln(y)","z=√y"], correct:2},
+  {q:"7. (Interpolação) Qual forma de interpolação é a mais eficiente computacionalmente?", opts:["Vandermonde","Lagrange","Newton com parênteses encaixados","Todas são equivalentes em custo"], correct:2},
+  {q:"8. (Interpolação) O fenômeno de Runge ocorre tipicamente com:", opts:["Nós de Chebyshev","Nós igualmente espaçados e alto grau","Splines cúbicas","Interpolação linear por partes"], correct:1},
+  {q:"9. (Integração) Qual é a ordem do erro da regra 1/3 de Simpson repetida?", opts:["O(h)","O(h^2)","O(h^3)","O(h^4)"], correct:3},
+  {q:"10. (Integração) Na quadratura Gaussiana com n=1 (2 nós), até que grau de polinômio a fórmula é exata?", opts:["1","2","3","4"], correct:2}
+];
+
+function buildQuiz(){
+  const container = document.getElementById('quizQuestions');
+  container.innerHTML = quizData.map((item,qi)=>{
+    const opts = item.opts.map((opt,oi)=>
+      `<label style="font-weight:400;display:block;margin:4px 0;"><input type="radio" name="q${qi}" value="${oi}"> ${opt}</label>`
+    ).join('');
+    return `<div class="quiz-q"><div class="qnum">${item.q}</div>${opts}</div>`;
+  }).join('');
+}
+buildQuiz();
+
+let timerSeconds = 30*60;
+let timerInterval = null;
+document.getElementById('timerToggle').addEventListener('click', ()=>{
+  const btn = document.getElementById('timerToggle');
+  if(timerInterval){
+    clearInterval(timerInterval); timerInterval=null; btn.textContent='Continuar';
+  } else {
+    btn.textContent='Pausar';
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      if(timerSeconds<=0){ clearInterval(timerInterval); timerSeconds=0; finishQuiz(); }
+      const m = Math.floor(timerSeconds/60).toString().padStart(2,'0');
+      const s = (timerSeconds%60).toString().padStart(2,'0');
+      document.getElementById('timerDisplay').textContent = m+':'+s;
+    },1000);
+  }
+});
+
+function finishQuiz(){
+  let score=0;
+  let detail='';
+  quizData.forEach((item,qi)=>{
+    const sel = document.querySelector(`input[name="q${qi}"]:checked`);
+    const ok = sel && parseInt(sel.value)===item.correct;
+    if(ok) score++;
+    detail += `<div style="margin:4px 0;">${ok? '✅':'❌'} Q${qi+1}: resposta correta = "${item.opts[item.correct]}"</div>`;
+  });
+  let avalia = score>=9? 'Excelente — pronto(a) para a prova! 🎉' : score>=7? 'Bom — revise os pontos errados.' : score>=5? 'Razoável — volte ao Resumo Completo.' : 'Reforce os fundamentos antes da prova.';
+  document.getElementById('quizResult').style.display='block';
+  document.getElementById('quizResult').innerHTML = `<div>Pontuação: <strong>${score}/10</strong> — ${avalia}</div><div style="margin-top:10px;font-weight:400;">${detail}</div>`;
+}
+document.getElementById('finishQuiz').addEventListener('click', finishQuiz);
+</script>
+</body>
+</html>
